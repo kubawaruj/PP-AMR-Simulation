@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c6dbfa4a101d66e45b2bb597b6e0618d, type: 3}
+  m_Name: DefaultEnvironmentConfig
+  m_EditorClassIdentifier: Assembly-CSharp::EnvironmentConfig
+  pathGenerationSeed: 0
+  vehicleCount: 1
+  carSpawnSeed: 0
+  pathBufferSize: 2
+  pathListSize: 5
