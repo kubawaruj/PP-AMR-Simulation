@@ -15,9 +15,4 @@ public class NodeNormal : NodeBase
             graphManager.normalNodes.Add(this);
         }
     }
-
-    void Start()
-    {
-       
-    }
 }

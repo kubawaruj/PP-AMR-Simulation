@@ -5,7 +5,7 @@ public class VehicleController : MonoBehaviour
 {
     private Rigidbody rb;
     public int vehicleId = 0;
-    
+
     [Header("Manual Control")]
     public bool isControlled = false;
 
@@ -22,15 +22,18 @@ public class VehicleController : MonoBehaviour
 
     [Header("Velocity")]
     public float currentSpeed; // m/s
-    public float maxSpeed = 5f;
+    public float maxSpeed = 8f; //mo¿na zmieniæ na 10f ; by³o 5f
 
     [Header("Braking")]
     public float rollingResistanceBrake = 1000f;
     public float maxBrakeTorque = 3000f;
 
 
-    public float motorTorque = 500f; 
-    public float steerAngle = 25f;   // max steer angle
+    public float motorTorque = 500f; //mo¿na zmieniæ na wiêkszy :D by³o 500f
+    public float steerAngle = 30f;   // max steer angle 25f
+
+    private float moveInput = 0f;
+    private float turnInput = 0f;
 
     private void Start()
     {
@@ -41,40 +44,44 @@ public class VehicleController : MonoBehaviour
         }
     }
 
+    public void SetAgentInputs(float moveInput, float turnInput)
+    {
+        this.moveInput = moveInput;
+        this.turnInput = turnInput;
+    }
+
     void FixedUpdate()
     {
-        float move = 0f;
-        float turn = 0f;
         //MoveToGoalAgent will be choosing the values on the future else
         if (isControlled)
         {
-            if (Keyboard.current.wKey.isPressed) move = 1f;
-            if (Keyboard.current.sKey.isPressed) move = -1f;
-            if (Keyboard.current.aKey.isPressed) turn = -1f;
-            if (Keyboard.current.dKey.isPressed) turn = 1f;
+            if (Keyboard.current.wKey.isPressed) moveInput = 1f;
+            if (Keyboard.current.sKey.isPressed) moveInput = -1f;
+            if (Keyboard.current.aKey.isPressed) turnInput = -1f;
+            if (Keyboard.current.dKey.isPressed) turnInput = 1f;
         }
         float actualMotorTorque = motorTorque;
 
         //just zero the torque, trust
-        if (rb.linearVelocity.magnitude >= maxSpeed && move > 0)
+        if (rb.linearVelocity.magnitude >= maxSpeed && moveInput > 0)
         {
             actualMotorTorque = 0f;
         }
 
-        colliderBL.motorTorque = move * actualMotorTorque;
-        colliderBR.motorTorque = move * actualMotorTorque;
-        colliderF.steerAngle = turn * steerAngle;
+        colliderBL.motorTorque = moveInput * actualMotorTorque;
+        colliderBR.motorTorque = moveInput * actualMotorTorque;
+        colliderF.steerAngle = turnInput * steerAngle;
 
 
         float brakeToApply = 0f;
-        if (move == 0f) 
+        if (moveInput == 0f)
         {
             if (rb.linearVelocity.magnitude > 0.1f)
             {
                 brakeToApply = rollingResistanceBrake;
             }
         }
-        
+
         colliderF.brakeTorque = brakeToApply;
         colliderBL.brakeTorque = brakeToApply;
         colliderBR.brakeTorque = brakeToApply;
@@ -92,7 +99,7 @@ public class VehicleController : MonoBehaviour
 
     void UpdateWheel(WheelCollider col, Transform mesh)
     {
-        
+
         Vector3 pos;
         Quaternion rot;
         col.GetWorldPose(out pos, out rot);

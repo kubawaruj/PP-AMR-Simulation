@@ -15,5 +15,5 @@ MonoBehaviour:
   pathGenerationSeed: 0
   vehicleCount: 1
   carSpawnSeed: 0
-  pathBufferSize: 2
-  pathListSize: 5
+  pathPreBufferSize: 5
+  pathBufferSize: 10

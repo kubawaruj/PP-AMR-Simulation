@@ -2,7 +2,6 @@
 using System.Linq;
 using UnityEngine;
 
-//[ExecuteAlways]
 public abstract class NodeBase : MonoBehaviour, INode
 {
     [SerializeField]
@@ -29,7 +28,7 @@ public abstract class NodeBase : MonoBehaviour, INode
     {
         //load and normal nodes mask on layer 6
         int normalLoadMask = 1 << 6;
-        int sphereRadius = 10;
+        float sphereRadius = 6;
         Collider[] nodesInRange = Physics.OverlapSphere(transform.position, sphereRadius, normalLoadMask);
         //Debug.Log($"Found {nodesInRange.Count()} in {this.gameObject.name} sphere");
         foreach (Collider col in nodesInRange)
@@ -44,7 +43,7 @@ public abstract class NodeBase : MonoBehaviour, INode
         
         //depo nodes mask on layer 7
         int depoMask = 1 << 7;
-        sphereRadius = 5;
+        sphereRadius = 3;
         
         Collider[] deposInRange = Physics.OverlapSphere(transform.position, sphereRadius, depoMask);
         //Debug.Log($"Found depos {deposInRange.Count()} in {this.gameObject.name} sphere");
@@ -73,16 +72,7 @@ public abstract class NodeBase : MonoBehaviour, INode
 
     void SetGraphManager() 
     {
-
-        graphManager = GetComponentInParent<GraphManager>();
-        if (graphManager == null)
-        {
-            graphManager = FindFirstObjectByType<GraphManager>();
-        }
-        if (graphManager == null)
-        {
-            throw new MissingComponentException("GraphManagerNotFound");
-        }
+        graphManager = transform.root.GetComponentInChildren<GraphManager>();
     }
 
 
@@ -91,6 +81,15 @@ public abstract class NodeBase : MonoBehaviour, INode
         Vector3 pos = transform.position;
         Id = $"{pos.x:F2}_{pos.y:F2}_{pos.z:F2}";
         gameObject.name = $"{NodeType}_Node_[{Id}]";
+    }
+
+    public void ClearConnections()
+    {
+        foreach (var node in connectedNodes.ToList())
+        {
+            node.connectedNodes.Remove(this);
+        }
+        connectedNodes.Clear();
     }
 
     private void OnDrawGizmos()

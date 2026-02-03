@@ -1,13 +1,6 @@
-using JetBrains.Annotations;
-using System;
-using System.Collections;
+ï»¿using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
-using Unity.Collections;
-using Unity.Jobs;
-using Unity.Mathematics;
-using Unity.VisualScripting;
-using UnityEditor.Experimental.GraphView;
 using UnityEngine;
 using Random = System.Random;
 
@@ -15,7 +8,7 @@ public class GraphManager : MonoBehaviour
 {
     [SerializeField]
     public EnvironmentConfig config;
-    //dodaj system eventów do ³apania czy trasy zbufferowana do CarSpawnera.
+    //dodaj system eventï¿½w do ï¿½apania czy trasy zbufferowana do CarSpawnera.
     [SerializeField]
     public List<NodeBase> allNodes = new List<NodeBase>();
     [SerializeField]
@@ -27,31 +20,20 @@ public class GraphManager : MonoBehaviour
 
 
 
-    //S³ownik zawiera pocz¹tki trasy i ca³¹ trasê, wiêc jak bêdzie siê szuka³o noda dla najbli¿szego auta to
-    //Mo¿na st¹d kluczami i jest fast as fuckkkkk i wtedy nie muszê siê baæ o ten index amru?
-    //NodeBase - pocz¹tek, Queue - kolejka ¿eby te trasy znika³y same, NodeBase[] - trasa
+    //Sï¿½ownik zawiera poczï¿½tki trasy i caï¿½ï¿½ trasï¿½, wiï¿½c jak bï¿½dzie siï¿½ szukaï¿½o noda dla najbliï¿½szego auta to
+    //Moï¿½na stï¿½d kluczami i jest fast as fuckkkkk i wtedy nie muszï¿½ siï¿½ baï¿½ o ten index amru?
+    //NodeBase - poczï¿½tek, Queue - kolejka ï¿½eby te trasy znikaï¿½y same, NodeBase[] - trasa
     public Dictionary<NodeBase, Queue<NodeBase[]>> bufferedPaths = new();
-    public Dictionary<NodeBase, int> nodeToIndex = new Dictionary<NodeBase, int>();
 
     public static Random rnd;
 
-    private bool bufferingFinished = false;
-
-
-
-    void Awake()
-    {
-        Setup();
-    }
+    public bool bufferingFinished = false;
 
     void Start()
     {
+        Setup();
         PreBufferPaths();
-    }
-
-    void Update()
-    {
-
+        StartCoroutine(BufferPathsCoroutine());
     }
 
     public void Setup()
@@ -61,17 +43,14 @@ public class GraphManager : MonoBehaviour
         {
             bufferedPaths[loadNode] = new Queue<NodeBase[]>();
         }
-        for (int i = 0; i < allNodes.Count; i++)
-        {
-            nodeToIndex[allNodes[i]] = i;
-        }
+        Debug.Log($"Queue size = {bufferedPaths.Count}");
     }
 
     public void PreBufferPaths()
     {
         foreach (var loadNode in loadNodes)
         {
-            for (int i = 0; i < 2; i++)
+            for (int i = 0; i < config.pathPreBufferSize; i++)
             {
                 NodeBase startNode = loadNode;
                 NodeBase endNode = depoNodes[rnd.Next(0, depoNodes.Count)];
@@ -81,37 +60,43 @@ public class GraphManager : MonoBehaviour
             }
         }
         
+        bufferingFinished = true;
+        Debug.Log($" Buffering over - switching to {bufferingFinished}");
+
     }
     public IEnumerator BufferPathsCoroutine()
     {
+        Debug.Log("Started couroutine");
         while (true)
         {
             foreach (var loadNode in loadNodes)
             {
                 var queue = bufferedPaths[loadNode];
-                while(queue.Count() < config.pathBufferSize)
+                while (queue.Count() < config.pathBufferSize)
                 {
                     NodeBase startNode = loadNode;
                     NodeBase endNode = depoNodes[rnd.Next(0, depoNodes.Count)];
                     var path = A_star(startNode, endNode);
-                    PrintPath(path);
+                    bufferedPaths[startNode].Enqueue(path);
+                    yield return null;
                 }
             }
+            yield return null;
         }
     }
-    
+
     public NodeBase[] A_star(NodeBase startNode, NodeBase endNode)
     {
-        HashSet<NodeBase> openSet = new HashSet<NodeBase>() {startNode};
+        HashSet<NodeBase> openSet = new HashSet<NodeBase>() { startNode };
         Dictionary<NodeBase, NodeBase> cameFrom = new Dictionary<NodeBase, NodeBase>();
 
-        Dictionary <NodeBase, float> gScores = new Dictionary<NodeBase, float>(); 
-        foreach(var node in allNodes)
+        Dictionary<NodeBase, float> gScores = new Dictionary<NodeBase, float>();
+        foreach (var node in allNodes)
         {
             gScores[node] = float.MaxValue;
         }
         gScores[startNode] = 0;
-        
+
         Dictionary<NodeBase, float> fScores = new Dictionary<NodeBase, float>();
         foreach (var node in allNodes)
         {
@@ -119,23 +104,23 @@ public class GraphManager : MonoBehaviour
         }
         fScores[startNode] = Heuristic(startNode, endNode);
 
-        while(openSet.Count != 0)
+        while (openSet.Count != 0)
         {
             var current = openSet.OrderBy(n => fScores[n]).First();
             if (current == endNode)
             {
-                return ReconstructPath(cameFrom, current);            
+                return ReconstructPath(cameFrom, current);
             }
             openSet.Remove(current);
-            foreach(var neighbour in current.connectedNodes)
+            foreach (var neighbour in current.connectedNodes)
             {
                 var tentative_gScore = gScores[current] + Heuristic(current, neighbour);
-                if(tentative_gScore < gScores[neighbour])
+                if (tentative_gScore < gScores[neighbour])
                 {
                     cameFrom[neighbour] = current;
                     gScores[neighbour] = tentative_gScore;
                     fScores[neighbour] = tentative_gScore + Heuristic(neighbour, endNode);
-                    if(!openSet.Contains(neighbour))
+                    if (!openSet.Contains(neighbour))
                     {
                         openSet.Add(neighbour);
                     }
@@ -149,14 +134,14 @@ public class GraphManager : MonoBehaviour
     {
         List<NodeBase> path = new List<NodeBase> { node };
         var current = node;
-        while(cameFrom.ContainsKey(current))
+        while (cameFrom.ContainsKey(current))
         {
             current = cameFrom[current];
             path.Add(current);
         }
         path.Reverse();
         return path.ToArray();
-        
+
     }
     public void PrintPath(NodeBase[] path)
     {
@@ -177,7 +162,7 @@ public class GraphManager : MonoBehaviour
     }
     public float Heuristic(NodeBase node, NodeBase endNode)
     {
-        return Vector3.Distance(node.transform.position, endNode.transform.position); 
+        return Vector3.Distance(node.transform.position, endNode.transform.position);
     }
     public NodeBase[] GetPath(Transform vehicle)
     {
@@ -193,5 +178,9 @@ public class GraphManager : MonoBehaviour
             }
         }
         return bufferedPaths[startNode].Dequeue();
+    }
+    public NodeBase[] GetRandomPath()
+    {
+        return bufferedPaths[loadNodes[rnd.Next(0, loadNodes.Count)]].Dequeue();
     }
 }

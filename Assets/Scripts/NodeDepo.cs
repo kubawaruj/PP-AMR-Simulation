@@ -22,9 +22,6 @@ public class NodeDepo: NodeBase
                 connectedNodes.Add(depo);
             }
         }
-        //dodaj collider (walnij triggera i w sumie siê to mo¿e przydaæ to pathfindingu
-        //bo jak wjedzie w collider to wtedy mo¿esz mu aktualizowaæ co dalej)
-        //do normalnodów i u¿yj bardzo ma³ego dystansu
     }
     
 

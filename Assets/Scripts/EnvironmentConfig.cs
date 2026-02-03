@@ -12,9 +12,8 @@ public class EnvironmentConfig : ScriptableObject
     [Header("Vehicle spawn seed -> position car spawns at")]
     public int carSpawnSeed = 0;
 
-    [Header("Paths created for each car before instantiation")]
-    public int pathBufferSize = 2;
-
-    [Header("Max count of buffered paths")]
-    public int pathListSize = 5;
+    [Header("Paths created for each load node before instantiation")]
+    public int pathPreBufferSize = 2;
+    [Header("Paths created for each load node after instantiation")]
+    public int pathBufferSize = 10;
 }
